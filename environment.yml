@@ -1,0 +1,15 @@
+name: lightning_env
+channels:
+  - conda-forge 
+  - defaults
+dependencies:
+  - python=3.9
+  - numpy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - huggingface_hub
+  - h5py
+  - pillow
+  - pytorch=1.13
+  - torchvision
