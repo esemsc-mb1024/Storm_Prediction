@@ -16,7 +16,7 @@ def load_data():
     hf_hub_download(repo_id="benmoseley/ese-dl-2024-25-group-project", filename="train.h5", repo_type="dataset", local_dir="data")
     hf_hub_download(repo_id="benmoseley/ese-dl-2024-25-group-project", filename="events.csv", repo_type="dataset", local_dir="data")
      
-def load_events_metadata():
+def load_events_metadata(file_path="data/events.csv"):
     """
     Load events metadata from a CSV file.
 
@@ -30,7 +30,6 @@ def load_events_metadata():
         None: If the file does not exist, returns None and prints an error 
         message.
     """
-    file_path = "data/events.csv"
     if os.path.exists(file_path):
         df = pd.read_csv(file_path, parse_dates=["start_utc"])
         return df

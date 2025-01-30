@@ -37,48 +37,17 @@ def prepare_data(event_ids_chunk, file_path='data/train.h5', input_frames=12, ou
 
     return X, Y
 
-def train_generator(train_ids, batch_size):
+def data_generator(event_ids, batch_size):
     """
-    Generator function for training data.
+    Generator function for data.
 
     Args:
-        train_ids (list): List of training event IDs.
+        event_ids (list): List of event IDs.
         batch_size (int): Size of each batch.
 
     Yields:
         tuple: A tuple containing a batch of input data and corresponding output data.
     """
-    for i in range(0, len(train_ids), batch_size):
-        event_ids_chunk = train_ids[i:i+batch_size]
+    for i in range(0, len(event_ids), batch_size):
+        event_ids_chunk = event_ids[i:i+batch_size]
         yield prepare_data(event_ids_chunk)
-
-def val_generator(val_ids, batch_size):
-    """
-    Generator function for validation data.
-
-    Args:
-        val_ids (list): List of validation event IDs.
-        batch_size (int): Size of each batch.
-
-    Yields:
-        tuple: A tuple containing a batch of input data and corresponding output data.
-    """
-    for i in range(0, len(val_ids), batch_size):
-        event_ids_chunk = val_ids[i:i+batch_size]
-        yield prepare_data(event_ids_chunk)
-
-def test_generator(test_ids, batch_size):
-    """
-    Generator function for test data.
-
-    Args:
-        test_ids (list): List of test event IDs.
-        batch_size (int): Size of each batch.
-
-    Yields:
-        tuple: A tuple containing a batch of input data and corresponding output data.
-    """
-    for i in range(0, len(test_ids), batch_size):
-        event_ids_chunk = test_ids[i:i+batch_size]
-        yield prepare_data(event_ids_chunk)
-
