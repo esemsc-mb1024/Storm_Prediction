@@ -14,3 +14,5 @@ pytest-mock
 sphinx-rtd-theme
 myst-parser
 sphinx-autodoc-typehints
+tensorflow
+opencv-python
