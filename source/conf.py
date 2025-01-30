@@ -21,6 +21,7 @@ extensions = [
     'sphinx.ext.autosummary',  # Generate summaries for modules
 ]
 
+autosummary_generate = True
 
 templates_path = ['_templates']
 exclude_patterns = []
