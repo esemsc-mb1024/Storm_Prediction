@@ -3,6 +3,16 @@ from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import ConvLSTM2D, BatchNormalization, Conv3D, Dropout
 
 def build_model():
+    """
+    Builds and compiles a Convolutional LSTM model for storm prediction.
+
+    The model consists of multiple ConvLSTM2D layers followed by BatchNormalization
+    and Dropout layers, and ends with a Conv3D layer with a sigmoid activation function.
+    The model is compiled with the Adam optimizer and a custom SSIM loss function.
+
+    Returns:
+      keras.models.Sequential: The compiled ConvLSTM2D model.
+    """
     model = Sequential([
         ConvLSTM2D(filters=64, kernel_size=(3, 3), padding="same", return_sequences=True, input_shape=(192, 192,12, 1)),
         BatchNormalization(),
