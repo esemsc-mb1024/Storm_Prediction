@@ -47,9 +47,3 @@ def train_model(model, num_epochs, learning_rate, train_loader):
             running_loss += loss.item()
 
         print(f'Epoch [{epoch + 1}/{num_epochs}], Loss: {running_loss / len(train_loader):.4f}')
-<<<<<<< HEAD
-=======
-
-# Assuming train_loader is defined elsewhere in your code
-# train_model(SimpleConvLSTM, input_channels, hidden_channels, kernel_size, output_channels, num_epochs, learning_rate, train_loader)
->>>>>>> refs/remotes/origin/main
