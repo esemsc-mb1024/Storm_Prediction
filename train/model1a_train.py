@@ -3,7 +3,7 @@ from models.model1a import SimpleConvLSTM
 import torch.nn as nn
 import torch.optim as optim
 
-def train_model(model_class, input_channels, hidden_channels, kernel_size, output_channels, num_epochs, learning_rate, train_loader):
+def train_model(model, num_epochs, learning_rate, train_loader):
     """
     Trains a given model using the provided training data.
 
@@ -20,8 +20,6 @@ def train_model(model_class, input_channels, hidden_channels, kernel_size, outpu
     Returns:
         None
     """
-    # Create the model
-    model = model_class(input_channels, hidden_channels, kernel_size, output_channels)
     criterion = nn.MSELoss()           # Loss function
     optimizer = optim.Adam(model.parameters(), lr=learning_rate)  # Optimizer
 
