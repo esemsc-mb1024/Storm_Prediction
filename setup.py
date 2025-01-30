@@ -20,6 +20,10 @@ setup(
         "tqdm",
         "opencv-python",
         "pillow",
+        "h5py",
+        "scipy",
+        "torchvision",
+        "shutil"
     ],
     extras_require={
         "docs": [

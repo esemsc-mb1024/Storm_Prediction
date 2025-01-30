@@ -37,7 +37,7 @@ def load_events_metadata(file_path="data/events.csv"):
         print(f"File {file_path} does not exist.")
         return None
     
-def load_event(event_id, file_path):
+def load_event(event_id, file_path, channel="vil"):
     """
     Load event data from an HDF5 file.
 
@@ -58,13 +58,28 @@ def load_event(event_id, file_path):
         return None
 
     try:
-        with h5py.File(file_path, 'r') as f:
-            if event_id in f:
-                vil = f[event_id]["vil"][:]
-                return vil
-            else:
-                print(f"Event ID {event_id} not found in file {file_path}.")
-                return None
+        if channel == "vil":
+            with h5py.File(file_path, 'r') as f:
+                if event_id in f:
+                    vil = f[event_id]["vil"][:]
+                    return vil
+                else:
+                    print(f"Event ID {event_id} not found in file {file_path}.")
+                    return None
+        elif channel == "all":
+            with h5py.File(file_path, 'r') as f:
+                event = {
+                    "vis": f[event_id]["vis"][:],   # (384, 384, 36) int16
+                    "ir069": f[event_id]["ir069"][:],  # (192, 192, 36) int16
+                    "ir107": f[event_id]["ir107"][:],  # (192, 192, 36) int16
+                    "vil": f[event_id]["vil"][:],
+                }
+
+                # if for test do not have lght
+                if "lght" in f[event_id]:
+                    event["lght"] = f[event_id]["lght"][:]  # (N, 5) -> (time, lat, lon, x, y)
+
+                return event
     except Exception as e:
         print(f"An error occurred while loading the event: {e}")
         return None

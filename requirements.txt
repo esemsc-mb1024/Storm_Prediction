@@ -16,3 +16,5 @@ myst-parser
 sphinx-autodoc-typehints
 tensorflow
 opencv-python
+scipy
+shutil

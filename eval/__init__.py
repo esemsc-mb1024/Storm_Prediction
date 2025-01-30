@@ -1,1 +1,1 @@
-from eval.model1a_eval import evaluate_model
+from eval.model3_eval import predict_lightning
