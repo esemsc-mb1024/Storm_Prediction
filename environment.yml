@@ -12,6 +12,7 @@ dependencies:
   - h5py
   - pillow
   - pytorch=1.13
+  - tensorflow
   - torchvision
   - pytest
   - sphinx
@@ -21,3 +22,4 @@ dependencies:
       - sphinx-rtd-theme  
       - myst-parser    
       - sphinx-autodoc-typehints
+      - opencv-python

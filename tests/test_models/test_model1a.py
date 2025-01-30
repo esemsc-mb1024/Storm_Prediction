@@ -1,33 +1,48 @@
 import pytest
-import torch
-from models.model1a import SimpleConvLSTM, SimpleConvLSTMCell
+import tensorflow as tf
+import numpy as np
+from models.model1a import build_model
 
 @pytest.fixture
-def mock_convlstm_cell():
-    return SimpleConvLSTMCell(input_channels=1, hidden_channels=16, kernel_size=3)
+def model():
+    """Fixture to create the model before each test."""
+    return build_model()
 
-@pytest.fixture
-def mock_convlstm():
-    return SimpleConvLSTM(input_channels=1, hidden_channels=16, kernel_size=3, output_channels=1)
+def test_model_structure(model):
+    """Test if the model is built correctly."""
+    assert isinstance(model, tf.keras.models.Sequential), "Model should be a Sequential model"
+    assert model.input_shape == (None, 192, 192, 12, 1), "Incorrect input shape"
 
-def test_convlstm_cell_forward(mock_convlstm_cell):
-    batch_size, channels, height, width = 2, 1, 64, 64
-    x = torch.rand(batch_size, channels, height, width)
-    h_prev = torch.zeros(batch_size, 16, height, width)
-    c_prev = torch.zeros(batch_size, 16, height, width)
-    
-    h_t, c_t = mock_convlstm_cell(x, (h_prev, c_prev))
-    
-    assert h_t.shape == (batch_size, 16, height, width)
-    assert c_t.shape == (batch_size, 16, height, width)
-    assert isinstance(h_t, torch.Tensor)
-    assert isinstance(c_t, torch.Tensor)
+    expected_layer_types = [
+        tf.keras.layers.ConvLSTM2D,
+        tf.keras.layers.BatchNormalization,
+        tf.keras.layers.Dropout,
+        tf.keras.layers.ConvLSTM2D,
+        tf.keras.layers.BatchNormalization,
+        tf.keras.layers.Dropout,
+        tf.keras.layers.ConvLSTM2D,
+        tf.keras.layers.BatchNormalization,
+        tf.keras.layers.Dropout,
+        tf.keras.layers.Conv3D
+    ]
 
-def test_convlstm_forward(mock_convlstm):
-    batch_size, seq_length, channels, height, width = 2, 12, 1, 64, 64
-    x = torch.rand(batch_size, seq_length, channels, height, width)
+    actual_layer_types = [type(layer) for layer in model.layers]
+
+    for expected, actual in zip(expected_layer_types, actual_layer_types):
+        assert issubclass(actual, expected), f"Expected {expected}, got {actual}"
+
+def test_model_compilation(model):
+    """Test if the model is compiled with the correct loss function and optimizer."""
+    assert model.optimizer.__class__.__name__ == "Adam", "Optimizer should be Adam"
+
+    # Check if the loss function is the custom SSIM loss
+    assert model.loss.__name__ == "ssim_loss", "Loss function should be SSIM loss"
+
+def test_model_forward_pass(model):
+    """Test a forward pass through the model with random input."""
+    batch_size = 2  # Small batch for testing
+    dummy_input = np.random.rand(batch_size, 192, 192, 12, 1).astype(np.float32)
     
-    output = mock_convlstm(x)
+    output = model(dummy_input)
     
-    assert output.shape == (batch_size, seq_length, 1, height, width)
-    assert isinstance(output, torch.Tensor)
+    assert output.shape == (batch_size, 192, 192, 12, 1), f"Unexpected output shape: {output.shape}"

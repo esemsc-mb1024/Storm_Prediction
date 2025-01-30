@@ -18,6 +18,7 @@ setup(
         "pytest",
         "jupyter",
         "tqdm",
+        "opencv-python",
         "pillow",
     ],
     extras_require={
