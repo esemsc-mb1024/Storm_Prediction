@@ -1,0 +1,71 @@
+from huggingface_hub import hf_hub_download
+import h5py
+import pandas as pd
+import os
+
+def load_data():
+    """
+    Downloads the necessary data files from the Hugging Face Hub and saves them to the local directory.
+    This function downloads the following files:
+    - "train.h5" from the repository "benmoseley/ese-dl-2024-25-group-project"
+    - "events.csv" from the repository "benmoseley/ese-dl-2024-25-group-project"
+    The files are saved in the "data" directory.
+    Returns:
+        None
+    """
+    hf_hub_download(repo_id="benmoseley/ese-dl-2024-25-group-project", filename="train.h5", repo_type="dataset", local_dir="data")
+    hf_hub_download(repo_id="benmoseley/ese-dl-2024-25-group-project", filename="events.csv", repo_type="dataset", local_dir="data")
+     
+def load_events_metadata():
+    """
+    Load events metadata from a CSV file.
+
+    This function attempts to load event metadata from a CSV file located at
+    "data/events.csv". The CSV file is expected to have a column named 
+    "start_utc" which will be parsed as dates.
+
+    Returns:
+        pd.DataFrame: A DataFrame containing the event metadata if the file 
+        exists.
+        None: If the file does not exist, returns None and prints an error 
+        message.
+    """
+    file_path = "data/events.csv"
+    if os.path.exists(file_path):
+        df = pd.read_csv(file_path, parse_dates=["start_utc"])
+        return df
+    else:
+        print(f"File {file_path} does not exist.")
+        return None
+    
+def load_event(event_id, file_path):
+    """
+    Load event data from an HDF5 file.
+
+    This function attempts to load event data for a given event ID from an 
+    HDF5 file specified by the file path.
+
+    Args:
+        event_id (str): The ID of the event to load.
+        file_path (str): The path to the HDF5 file.
+
+    Returns:
+        np.ndarray: An array containing the event data if successful.
+        None: If the file does not exist or the event ID is not found, returns 
+        None and prints an error message.
+    """
+    if not os.path.exists(file_path):
+        print(f"File {file_path} does not exist.")
+        return None
+
+    try:
+        with h5py.File(file_path, 'r') as f:
+            if event_id in f:
+                vil = f[event_id]["vil"][:]
+                return vil
+            else:
+                print(f"Event ID {event_id} not found in file {file_path}.")
+                return None
+    except Exception as e:
+        print(f"An error occurred while loading the event: {e}")
+        return None
