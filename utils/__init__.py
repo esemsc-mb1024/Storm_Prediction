@@ -1,2 +1,2 @@
 from utils.data_loading import load_event, load_events_metadata, load_data
-from utils.visualization import visualize_predictions
+from utils.visualization import visualize_predictions, visualize_model3, _make_gif, _load_vil_and_lightning, generate_dual_vil_animation
