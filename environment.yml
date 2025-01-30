@@ -13,3 +13,11 @@ dependencies:
   - pillow
   - pytorch=1.13
   - torchvision
+  - pytest
+  - sphinx
+  - pip
+  - pip:
+      - pytest-mock
+      - sphinx-rtd-theme  
+      - myst-parser    
+      - sphinx-autodoc-typehints

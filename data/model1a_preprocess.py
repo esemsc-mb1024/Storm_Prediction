@@ -8,7 +8,6 @@ import torch.optim as optim
 import torch.utils.data as data
 import torchvision.transforms as transforms
 from sklearn.model_selection import train_test_split
-import cv2
 import time
 from tqdm import tqdm
 
@@ -42,30 +41,30 @@ class LightningDataset(data.Dataset):
     def __init__(self, event_ids, file_path):
         self.event_ids = event_ids
         self.file_path = file_path
-        self.sequence_length = 12  # 输入的时间步数
-        self.future_length = 12    # 目标预测的时间步数
+        self.sequence_length = 12
+        self.future_length = 12
 
     def __len__(self):
         return len(self.event_ids)
 
     def __getitem__(self, idx):
         event_id = self.event_ids[idx]
-        vil = load_event(event_id, self.file_path)  # 加载数据形状: (384, 384, 36)
+        vil = load_event(event_id, self.file_path)  # shape: (384, 384, 36)
 
-        # Min-Max 归一化
+        # Min-Max normalization
         vil = (vil - np.min(vil)) / (np.max(vil) - np.min(vil) + 1e-5)
 
-        # 确保时间序列有足够的帧
+        # Ensure the time series has enough frames
         max_start = 36 - (self.sequence_length + self.future_length)
         start_idx = np.random.randint(0, max_start)
 
-        # 选取 `vil` 作为输入 (前 12 帧)
+        # Select `vil` as input (first 12 frames)
         input_tensor = vil[:, :, start_idx:start_idx + self.sequence_length]  # (384, 384, 12)
 
-        # 目标数据: 未来 12 帧 `vil`
+        # Target data: future 12 frames `vil`
         target_tensor = vil[:, :, start_idx + self.sequence_length:start_idx + self.sequence_length + self.future_length]  # (384, 384, 12)
 
-        # 调整形状: (sequence_length, 1, height, width) => (12, 1, 384, 384)
+        # Reshape: (sequence_length, 1, height, width) => (12, 1, 384, 384)
         input_tensor = input_tensor.transpose(2, 0, 1)[np.newaxis, :, :, :]
         input_tensor = input_tensor.transpose(1, 0, 2, 3)  # (12, 1, 384, 384)
 
