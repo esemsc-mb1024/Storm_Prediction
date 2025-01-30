@@ -24,4 +24,5 @@ dependencies:
       - myst-parser    
       - sphinx-autodoc-typehints
       - opencv-python
-      - shutil
+      - shutilpush
+      - skimage

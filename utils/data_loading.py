@@ -80,6 +80,16 @@ def load_event(event_id, file_path, channel="vil"):
                     event["lght"] = f[event_id]["lght"][:]  # (N, 5) -> (time, lat, lon, x, y)
 
                 return event
+        elif channel == "all_images":
+            with h5py.File(file_path, 'r') as f:
+                event = {
+                    "vis": f[event_id]["vis"][:],   # (384, 384, 36) int16
+                    "ir069": f[event_id]["ir069"][:],  # (192, 192, 36) int16
+                    "ir107": f[event_id]["ir107"][:],  # (192, 192, 36) int16
+                    "vil": f[event_id]["vil"][:],
+                }
+                return event
+            
     except Exception as e:
         print(f"An error occurred while loading the event: {e}")
         return None

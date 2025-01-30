@@ -18,3 +18,4 @@ tensorflow
 opencv-python
 scipy
 shutil
+skimage

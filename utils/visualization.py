@@ -7,6 +7,11 @@ import os
 import h5py
 import PIL
 import IPython
+import cv2
+import scipy
+from scipy.fftpack import fftshift
+
+from data.model2_preprocess import fft_polar_transform
 
 def visualize_predictions(sample_X, pred_Y, sample_Y):
     """
@@ -229,3 +234,254 @@ def generate_dual_vil_animation(file_path, event_id, csv_path, output_gif=True, 
         print(f"No valid Euclidean Distance computed for {event_id}.")
 
     return gif
+
+def plot_vis_frames(event_id, file_path):
+    """
+    Plots visualization frames for a given event.
+    Parameters:
+    event_id (int): The ID of the event to load visualization frames for.
+    file_path (str): The path to the file containing the visualization data.
+    Returns:
+    None
+    """
+    vis_frames = load_vis(event_id, file_path)
+    num_frames = vis_frames.shape[2]  # Number of frames
+
+    fig, axes = plt.subplots(6, 6, figsize=(15, 15))
+
+    for i in range(num_frames):
+        row, col = divmod(i, 6)
+        axes[row, col].imshow(vis_frames[:, :, i], cmap='gray')
+        axes[row, col].set_title(f"Frame {i+1}")
+        axes[row, col].axis("off")
+
+    # Turn off remaining empty subplots
+    for i in range(num_frames, 36):
+        row, col = divmod(i, 6)
+        axes[row, col].axis("off")
+
+    plt.tight_layout()
+    plt.show()
+
+def plot_visible_light_dataset(dataset, num_images=16, images_per_row=8, device = ''):
+    """
+    Plots a grid of visible light (VIS) images collected directly from a dataset.
+
+    Args:
+        dataset: PyTorch dataset containing the data.
+        num_images: Total number of visible light images to display (default: 16).
+        images_per_row: Number of images per row in the grid (default: 8).
+        device: Device where tensors are located ('cuda' or 'cpu').
+
+    Returns:
+        None
+    """
+    collected_images = []  # List to collect images
+
+    for i in range(num_images):
+        # Get a sample from the dataset
+        inputs, _ = dataset[i]  # Extract inputs (ignore targets)
+        inputs = inputs.to(device)  # Move to device
+
+        # Extract the visible light channel (channel 0)
+        x_vis = inputs[0, :, :]  # Shape: [height, width]
+        collected_images.append(x_vis.cpu())  # Add to the collection
+
+    # Determine the number of rows
+    num_rows = (num_images + images_per_row - 1) // images_per_row  # Ceiling division
+
+    # Plot the visible light images in a grid
+    fig, axes = plt.subplots(num_rows, images_per_row, figsize=(15, 5 * num_rows))
+    axes = axes.flatten()  # Flatten the axes for easier indexing
+
+    for i, ax in enumerate(axes):
+        if i < len(collected_images):
+            vis_image = collected_images[i].numpy()  # Convert to numpy for plotting
+            ax.imshow(vis_image, cmap='gray')
+            ax.axis('off')
+            ax.set_title(f"Image {i+1}")
+        else:
+            # Hide empty subplots
+            ax.axis('off')
+
+    plt.tight_layout()
+    plt.show()
+
+def plot_fft_spectrum(image):
+    """
+    Computes and plots the FFT magnitude spectrum of an image.
+
+    This function visualizes an image and its FFT spectrum to help detect
+    artifacts such as stripes or abnormal patterns in the frequency domain.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        The input grayscale image.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    - The FFT magnitude spectrum is shifted to center the low frequencies.
+    - The magnitude spectrum is displayed in log scale using `log1p` for better contrast.
+    """
+    fft_magnitude = np.abs(scipy.fftpack.fft2(image))
+    fft_magnitude = np.fft.fftshift(fft_magnitude)  # Center FFT
+
+    plt.figure(figsize=(6, 3))
+
+    plt.subplot(1, 2, 1)
+    plt.imshow(image, cmap="gray")
+    plt.title("Original Image")
+    plt.axis("off")
+
+    plt.subplot(1, 2, 2)
+    plt.imshow(np.log1p(fft_magnitude), cmap="inferno")
+    plt.title("FFT Spectrum (Log Scale)")
+    plt.axis("off")
+
+    plt.show()
+
+def plot_fft_polar(image):
+    """
+    Computes and visualizes the FFT spectrum in polar coordinates.
+
+    This function helps identify directional artifacts in an image
+    by plotting its frequency distribution in polar space.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        The input grayscale image.
+
+    Returns
+    -------
+    numpy.ndarray
+        The computed radial energy from the polar FFT transform.
+
+    Notes
+    -----
+    - The function first computes the 2D FFT of the image.
+    - It then converts the FFT spectrum into polar coordinates.
+    - The plot consists of three subplots: the original image, the FFT spectrum, and the radial energy distribution.
+    """
+    fft_magnitude = np.abs(scipy.fftpack.fft2(image))
+    fft_magnitude = np.fft.fftshift(fft_magnitude)
+
+    radial_energy = fft_polar_transform(fft_magnitude)
+
+    plt.figure(figsize=(15, 5))
+
+    plt.subplot(1, 3, 1)
+    plt.imshow(image, cmap="gray")
+    plt.title("Original Image")
+    plt.axis("off")
+
+    plt.subplot(1, 3, 2)
+    plt.imshow(np.log1p(fft_magnitude), cmap="inferno")
+    plt.title("FFT Spectrum (Log Scale)")
+    plt.axis("off")
+
+    plt.subplot(1, 3, 3)
+    plt.plot(radial_energy)
+    plt.title("FFT Radial Energy")
+    plt.xlabel("Angle")
+    plt.ylabel("Energy")
+
+    plt.show()
+
+    return radial_energy
+
+def plot_corrupted_vis_frames(corrupted_data, file_path, images_per_row=6):
+    """
+    Plots the corrupted VIS frames identified from the detect_corrupted_frames function.
+
+    Parameters
+    ----------
+    corrupted_data : list
+        List of storm IDs and corresponding corrupted frame indices.
+    file_path : str
+        Path to the HDF5 file containing VIS frames.
+    images_per_row : int, optional
+        Number of images per row in the grid (default: 6).
+
+    Returns
+    -------
+    None
+    """
+    for storm_entry in corrupted_data:
+        storm_id = storm_entry[0]
+        corrupted_frames = storm_entry[1:]
+
+        print(f"Plotting corrupted frames for Storm {storm_id}...")
+
+        with h5py.File(file_path, 'r') as f:
+            if storm_id in f:
+                vis_frames = f[storm_id]["vis"][:]
+
+                # Determine the number of rows needed
+                num_images = len(corrupted_frames)
+                num_rows = (num_images + images_per_row - 1) // images_per_row
+
+                fig, axes = plt.subplots(num_rows, images_per_row, figsize=(15, 5 * num_rows))
+                axes = np.array(axes).flatten()  # Flatten axes for easier indexing
+
+                for idx, frame_idx in enumerate(corrupted_frames):
+                    if frame_idx < vis_frames.shape[2]:  # Ensure index is within bounds
+                        axes[idx].imshow(vis_frames[:, :, frame_idx], cmap='gray')
+                        axes[idx].set_title(f"Storm {storm_id} - Frame {frame_idx}")
+                        axes[idx].axis("off")
+
+                # Hide unused subplots
+                for idx in range(len(corrupted_frames), len(axes)):
+                    axes[idx].axis("off")
+
+                plt.tight_layout()
+                plt.show()
+            else:
+                print(f"Warning: {storm_id} not found in HDF5 file.")
+
+def plot_predictions_for_storm(predictions_dir, index):
+    """
+    Plots the predicted VIL (Vertically Integrated Liquid) frames for a specific storm.
+
+    Args:
+        predictions_dir (str): The directory containing the prediction files.
+        index (int): The index of the prediction file to plot.
+
+    Returns:
+        None
+
+    Raises:
+        ValueError: If the provided index is out of range.
+
+    The function loads the prediction file specified by the index, which is expected to be a NumPy array
+    with shape (384, 384, 36). It then plots the 36 frames in a 6x6 grid using matplotlib.
+    """
+    # Get the list of prediction files
+    prediction_files = sorted(os.listdir(predictions_dir))
+
+    if index >= len(prediction_files):
+        print(f"Invalid index. There are only {len(prediction_files)} prediction files.")
+        return
+
+    # Select the prediction file based on the index
+    selected_file = prediction_files[index]
+    predictions = np.load(os.path.join(predictions_dir, selected_file))  # Shape: (384, 384, 36)
+
+    # Plot 36 frames in a 6x6 grid
+    fig, axes = plt.subplots(6, 6, figsize=(12, 12))
+    fig.suptitle(f"Predicted VIL Frames for Storm: {selected_file}", fontsize=16)
+
+    for i in range(6):
+        for j in range(6):
+            frame_idx = i * 6 + j  # Frame index (0 to 35)
+            axes[i, j].imshow(predictions[:, :, frame_idx], cmap='turbo')
+            axes[i, j].set_title(f"Frame {frame_idx+1}", fontsize=8)
+            axes[i, j].axis('off')  # Hide axes for a cleaner plot
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])  # Adjust layout to fit title
+    plt.show()
