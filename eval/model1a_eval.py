@@ -33,6 +33,3 @@ def evaluate_model(model, test_loader):
     print(f'True frames shape: {true_frames.shape}')
     
     return predicted_frames, true_frames
-
-# Assuming test_loader and model are defined elsewhere in your code
-# predicted_frames, true_frames = evaluate_model(model, test_loader)
