@@ -38,6 +38,24 @@ Alternatively, you can create an environment manually and install the dependenci
 pip install -r requirements.txt
 ```
 
+### View documentation
+Make sure you are running the following from within the environment and have the dependencies installed.
+Navigate to the root of the repository and run
+
+```bash
+make html  # macOS/Linux
+make.bat html  # Windows
+```
+
+Finally, open the documentation locally in your browser by running the following:
+
+```bash
+open build/html/index.html  # macOS
+xdg-open build/html/index.html  # Linux
+start build\html\index.html  # Windows (cmd)
+```
+<img width="1077" alt="Screenshot 2025-01-31 at 08 59 48" src="https://github.com/user-attachments/assets/75b0f479-7e5c-420d-ba76-2dadc77d1174" />
+
 ### License
 
 This repository is distributed under the MIT License, which allows for free use, modification, and distribution of the code, provided that the original license and copyright notice are included in all copies or substantial portions of the software.
