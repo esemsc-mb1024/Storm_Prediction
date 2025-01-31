@@ -24,6 +24,12 @@ The repository contains the following four models:
 
 The notebooks provided with the models also discuss their scalability and attempt to explain the underlying mechanisms of their functionality.
 
+### Final submmission
+The submission notebooks can be found at the following locations:
+The `notebooks` directory inside the root directory contains notebooks where each model is ran.
+Furthermore, a separate notebook inside the root directory, called `surprise_results.ipynb` contains the results for the surprise storms.
+
+
 ### Usage Instructions
 
 To create a virtual environment and run this repository locally, execute the following command from the root of the repository:
