@@ -1,2 +1,2 @@
-from eval.model2_eval import compute_metrics, plot_losses, L1ConservationLoss, conservation_loss, plot_predictions_with_gamma
+from eval.model2_eval import compute_metrics, plot_losses, L1ConservationLoss, conservation_loss, plot_predictions_with_gamma, predict_all_storms_model
 from eval.model3_eval import predict_lightning

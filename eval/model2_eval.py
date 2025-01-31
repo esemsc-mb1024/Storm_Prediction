@@ -4,7 +4,11 @@ import matplotlib.pyplot as plt
 from IPython.display import clear_output
 import torch
 import torch.nn as nn
-from data.model2_preprocess import gamma_correction
+from data.model2_preprocess import gamma_correction, load_and_preprocess_test_storm
+import os
+import h5py
+from tqdm import tqdm
+
 
 
 def compute_metrics(predicted_sequence, ground_truth):
@@ -159,3 +163,28 @@ def plot_predictions_with_gamma(model, dataloader, device='cuda'):
 
     plt.tight_layout()
     plt.show()
+
+
+def predict_all_storms_model(model, file_path, output_dir, device='cuda'):
+    model.eval()
+    os.makedirs(output_dir, exist_ok=True)  # Create output directory if it doesn't exist
+
+    with h5py.File(file_path, 'r') as f:
+        storm_ids = list(f.keys())
+
+    for storm_id in tqdm(storm_ids, desc="Predicting storms"):
+        inputs = load_and_preprocess_test_storm(storm_id, file_path)
+        inputs = torch.tensor(inputs, dtype=torch.float32).to(device)  # Shape: (36, 3, 384, 384)
+
+        predictions = []
+        with torch.no_grad():
+            for i in range(36):  # Predict for each frame
+                frame_input = inputs[i:i+1]  # Shape: (1, 3, 384, 384)
+                frame_pred = model(frame_input).cpu().numpy()  # Shape: (1, 1, 384, 384)
+                predictions.append(frame_pred[0, 0])
+
+        # Stack predictions to shape (384, 384, 36)
+        predictions = np.stack(predictions, axis=-1)  # (384, 384, 36)
+        np.save(os.path.join(output_dir, f"{storm_id}_predictions.npy"), predictions)
+
+    print(f"Predictions saved to {output_dir}")
