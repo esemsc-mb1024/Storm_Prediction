@@ -1,4 +1,5 @@
 from utils.data_loading import load_event
+from data.preprocess import copy_h5_file
 
 import numpy as np
 from collections import defaultdict
@@ -96,3 +97,45 @@ def generate_training_data(file_path, num_events=20):
     Y = np.array(Y)
 
     return X.reshape(-1, 384, 384, 4), Y.reshape(-1, 384, 384, 1), float_data
+
+def replace_corrupted_data_test(original_h5_path, new_directory, corrupted_data):
+    """
+    Create a copy of the original data, replace corrupted frames with the second previous uncorrupted frame,
+    and flag storms with all 36 frames corrupted (but do not remove them).
+    """
+    new_h5_path = copy_h5_file(original_h5_path, new_directory)
+    fully_corrupted_storms = []
+
+    with h5py.File(new_h5_path, 'r+') as f:
+        for storm_id, bad_frames in list(corrupted_data.items()):
+            print(f"Processing storm {storm_id}")
+            vis_frames = f[storm_id]["vis"][:]
+            no_valid_replacement_count = 0
+
+            for frame_idx in bad_frames:
+                # Find nearest uncorrupted frame
+                left_idx, right_idx = frame_idx - 1, frame_idx + 1
+                while left_idx >= 0 and left_idx in bad_frames:
+                    left_idx -= 1
+                while right_idx < vis_frames.shape[2] and right_idx in bad_frames:
+                    right_idx += 1
+
+                if left_idx >= 2:  # Ensure we have at least two valid frames before corruption
+                    replacement_frame = vis_frames[:, :, left_idx - 2]  # Use the frame before the nearest uncorrupted one
+                elif right_idx >= 3 and right_idx < vis_frames.shape[2]:
+                    replacement_frame = vis_frames[:, :, right_idx - 2]  # Use the frame before the nearest right uncorrupted one
+                else:
+                    print(f"Warning: No valid replacement for frame {frame_idx} in storm {storm_id}")
+                    no_valid_replacement_count += 1
+                    continue
+
+                # Replace corrupted frame in the copied file
+                f[storm_id]["vis"][..., frame_idx] = replacement_frame
+
+            # Check if all frames were corrupted
+            if no_valid_replacement_count == 36:
+                fully_corrupted_storms.append(storm_id)
+                print(f"Warning: Storm {storm_id} has all 36 frames corrupted, but it will be kept.")
+
+    print("Corrupted data replacement complete! New file saved at:", new_h5_path)
+    return new_h5_path, fully_corrupted_storms
