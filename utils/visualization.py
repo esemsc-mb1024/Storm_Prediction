@@ -235,6 +235,12 @@ def generate_dual_vil_animation(file_path, event_id, csv_path, output_gif=True, 
 
     return gif
 
+def load_vis(event_id, file_path):
+    """Load VIS frames for a specific event."""
+    with h5py.File(file_path, 'r') as f:
+        vis_frames = f[event_id]["vis"][:]
+    return vis_frames
+
 def plot_vis_frames(event_id, file_path):
     """
     Plots visualization frames for a given event.
