@@ -1,1 +1,0 @@
-from config.model1a_config import model1a_config

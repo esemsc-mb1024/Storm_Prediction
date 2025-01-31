@@ -101,3 +101,27 @@ def load_event(event_id, file_path, channel="vil"):
     except Exception as e:
         print(f"An error occurred while loading the event: {e}")
         return None
+    
+def load_model(checkpoint_path, model, device='cuda'):
+    """
+    Load a model from a checkpoint.
+ 
+    Parameters
+    ----------
+    checkpoint_path : str
+        Path to the saved model checkpoint.
+    model : torch.nn.Module
+        Model architecture to load the weights into.
+    device : str, optional
+        Device to load the model onto (default is 'cuda').
+ 
+    Returns
+    -------
+    torch.nn.Module
+        The model with loaded weights.
+    """
+    model.load_state_dict(torch.load(checkpoint_path, map_location=device))
+    model.to(device)
+    model.eval()  # Set model to evaluation mode
+    print(f"Model loaded from {checkpoint_path}")
+    return model
