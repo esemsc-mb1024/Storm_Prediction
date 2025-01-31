@@ -23,7 +23,8 @@ setup(
         "h5py",
         "scipy",
         "torchvision",
-        "shutil"
+        "shutil",
+        "skimage"
     ],
     extras_require={
         "docs": [
