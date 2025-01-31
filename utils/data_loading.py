@@ -2,6 +2,7 @@ from huggingface_hub import hf_hub_download
 import h5py
 import pandas as pd
 import os
+import numpy as np
 
 def load_data():
     """
@@ -89,6 +90,13 @@ def load_event(event_id, file_path, channel="vil"):
                     "vil": f[event_id]["vil"][:],
                 }
                 return event
+        elif channel == "task1b":
+            with h5py.File("data/repaired/train.h5", "r") as f:
+                vis = np.array(f[id]["vis"])  # (384, 384, 36)
+                ir069 = np.array(f[id]["ir069"])  # (384, 384, 36)
+                ir107 = np.array(f[id]["ir107"])  # (384, 384, 36)
+                vil = np.array(f[id]["vil"])  # (384, 384, 36)
+            return vis, ir069, ir107, vil
             
     except Exception as e:
         print(f"An error occurred while loading the event: {e}")
