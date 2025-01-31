@@ -1,2 +1,2 @@
-from utils.data_loading import load_event, load_events_metadata, load_data
+from utils.data_loading import load_event, load_events_metadata, load_data, load_model
 from utils.visualization import visualize_predictions, visualize_model3, _make_gif, _load_vil_and_lightning, generate_dual_vil_animation, plot_vis_frames, plot_visible_light_dataset, plot_fft_spectrum, plot_fft_polar, plot_corrupted_vis_frames, plot_predictions_for_storm
