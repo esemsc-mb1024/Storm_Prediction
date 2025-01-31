@@ -18,6 +18,7 @@ dependencies:
   - sphinx
   - pip
   - scipy
+  - ipython
   - pip:
       - pytest-mock
       - sphinx-rtd-theme  

@@ -24,7 +24,8 @@ setup(
         "scipy",
         "torchvision",
         "shutil",
-        "skimage"
+        "skimage",
+        "ipython"
     ],
     extras_require={
         "docs": [

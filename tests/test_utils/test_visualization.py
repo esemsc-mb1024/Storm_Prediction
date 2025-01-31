@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from unittest.mock import patch
 from utils.visualization import visualize_predictions 
 
+
 @pytest.fixture
 def mock_data():
     batch_size, num_frames, channels, height, width = 10, 12, 1, 64, 64
@@ -25,4 +26,3 @@ def test_visualize_predictions(mock_show, mock_data):
     )
 
     assert mock_show.called
-
