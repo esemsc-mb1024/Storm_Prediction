@@ -26,8 +26,8 @@ The notebooks provided with the models also discuss their scalability and attemp
 
 ### Final submmission
 The submission notebooks can be found at the following locations:
-The `notebooks` directory inside the root directory contains notebooks where each model is ran.
-Furthermore, a separate notebook inside the root directory, called `surprise_results.ipynb` contains the results for the surprise storms.
+The `notebooks-final` directory inside the root directory contains notebooks where each model is ran.
+Furthermore, a separate notebook inside that directory, called `surprise_results.ipynb` contains the results for the surprise storms.
 
 
 ### Usage Instructions
