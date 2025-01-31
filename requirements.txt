@@ -19,3 +19,5 @@ opencv-python
 scipy
 shutil
 skimage
+ipython
+skimage
